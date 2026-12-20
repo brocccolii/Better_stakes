@@ -1,0 +1,37 @@
+name = "Road Stakes"
+version = "0.6"
+description = "Rounded corners, cross slope and hill curves for ROAD grade sticks."
+loader = "2.0.4"
+enabled = true
+needs = ["road_stakes.dll"]
+game = "8bc760ee0dcf"
+
+[[setting]]
+name = "corner radius"
+default = "15"
+help = "Metres. 0 keeps the game's sharp corners. Shrinks by itself where sticks are close together."
+
+[[setting]]
+name = "show keys"
+default = "on"
+help = "Shows these keys above the stick's card: on or off."
+
+[[setting]]
+name = "smoothness"
+default = "100"
+help = "10 to 100, for sticks whose slope was never set in game."
+
+[[setting]]
+name = "cross slope"
+default = "tilt"
+help = "tilt or crown, for roads whose slope was never set in game."
+
+[[setting]]
+name = "slope percent"
+default = "0"
+help = "The slope of those roads."
+
+[[setting]]
+name = "half width"
+default = "4"
+help = "Metres from the centre line to where the cross slope levels off."
