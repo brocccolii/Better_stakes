@@ -31,10 +31,11 @@ struct Stake {
     double tilt = 0;   // positive raises the +offset side
     double crown = 0;  // positive lowers both edges
     double smooth = 1;
-    // How the climb behaves beside this stake, -2 to 2. 0: straight, changing sharply here.
-    // 1: rolls smoothly through. Up to 2: also steepens toward a sharp stake beside it.
-    // Below 0: steepens toward this stake, for the face of a jump.
-    double curve = 0;
+    // How the climb behaves on each side of this stake, toward the stake before it and after it in
+    // road order, -2 to 2. 0: straight, changing sharply here. 1: rolls smoothly through.
+    // Up to 2: also steepens toward a sharp stake on that side. Below 0: steepens toward this stake,
+    // for the face of a jump.
+    double curve_before = 0, curve_after = 0;
     bool sets_slope = true;  // false: the slope just passes through on its way between other stakes
 };
 
@@ -104,7 +105,7 @@ public:
             const GradePoint &a = grade_[i - 1], &b = grade_[i];
             if (s > b.station && i + 1 < grade_.size()) continue;
             const double run = b.station - a.station;
-            if (run <= 0 || (a.stake.curve == 0 && b.stake.curve == 0)) return false;
+            if (run <= 0 || (a.stake.curve_after == 0 && b.stake.curve_before == 0)) return false;
             const double t = std::clamp((s - a.station) / run, 0.0, 1.0), u = 1 - t;
             height = a.stake.height * u * u * (1 + 2 * t) + b.stake.height * t * t * (3 - 2 * t) +
                      run * t * u * (climbs_[i - 1].leaving * u - climbs_[i - 1].arriving * t);
@@ -230,7 +231,7 @@ private:
             // Each end has a climb it aims for and a weight for it. The rest is left free, which makes a
             // ramp keep steepening to its lip. As a free end depends on the other, both are solved
             // together. Between 0 and 3 times the straight climb the road never overshoots a stake.
-            const double g = climb(i), c = grade_[i].stake.curve, d = grade_[i + 1].stake.curve;
+            const double g = climb(i), c = grade_[i].stake.curve_after, d = grade_[i + 1].stake.curve_before;
             const double wa = c < 0 ? -c / 2 : std::min(c, 1.0), wb = d < 0 ? -d / 2 : std::min(d, 1.0);
             const double aim_a = c < 0 ? 3 * g : through[i], aim_b = d < 0 ? 3 * g : through[i + 1];
             const double ka = (1 - wa) * (1 + std::max(d - 1, 0.0)) / 2, kb = (1 - wb) * (1 + std::max(c - 1, 0.0)) / 2;

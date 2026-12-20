@@ -56,7 +56,7 @@ constexpr Row kRows[Count] = {
     {"slope", "Road slope", {"lean left", "lean right"}, false, false, {"[ / ]", nullptr}},
     {"slope_type", "Tilt or crown", {nullptr, nullptr}, true, true, {"\\", nullptr}},
     {"smoothness", "Slope smoothness", {"sharper", "smoother"}, false, false, {", / .", nullptr}},
-    {"curve", "Hill curve", {"less", "more"}, false, false, {"PageDown / PageUp", nullptr}},
+    {"curve", "Hill curve ahead", {"less", "more"}, false, false, {"PageDown / PageUp", nullptr}},
     {"whole_road", "Change the whole road", {nullptr, nullptr}, true, false, {"Left Shift", "Right Shift"}},
 };
 

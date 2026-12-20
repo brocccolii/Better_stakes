@@ -77,7 +77,7 @@ int main() {
     near("sharp: holds the first slope to 40 %", quick.sample({19.9, 2}).height, 5);
     near("sharp: holds the next from 60 %", quick.sample({30.1, 2}).height, 5.12);
     near("sharp: half way at the middle", quick.sample({25, 2}).height, 5.06);
-    const Stake through{{20, 0}, 5, 0, 0, 1, 0, false};
+    const Stake through{{20, 0}, 5, 0, 0, 1, 0, 0, false};
     RoadProfile passing({{{0, 0}, 5}, through, {{50, 0}, 5, 0.06}, {{100, 0}, 5}}, {0, 4});
     double apart = 0;
     for (double x = 0; x <= 100; x += 0.5) apart = std::max(apart, std::abs(passing.sample({x, 2}).height - blend.sample({x, 2}).height));
@@ -85,7 +85,7 @@ int main() {
 
     // A jump: level run-up, curved foot, sharp lip, then a drop.
     const auto jump = [](double foot, double lip) {
-        return RoadProfile({{{0, 0}, 10}, {{20, 0}, 10, 0, 0, 1, foot}, {{40, 0}, 13, 0, 0, 1, lip}, {{50, 0}, 10}}, {0, 4});
+        return RoadProfile({{{0, 0}, 10}, {{20, 0}, 10, 0, 0, 1, foot, foot}, {{40, 0}, 13, 0, 0, 1, lip, lip}, {{50, 0}, 10}}, {0, 4});
     };
     const auto climb = [](const RoadProfile& r, double x) { return (r.sample({x + 0.01, 0}).height - r.sample({x - 0.01, 0}).height) / 0.02; };
     const RoadProfile plain = jump(0, 0), kicker = jump(1, 0), roller = jump(1, 1);
@@ -105,6 +105,15 @@ int main() {
     near("curve -200: lip is at its stake", face.sample({40, 0}).height, 13);
     near("curve -200: run-up untouched", face.sample({12, 0}).height, 10);
     near("curve -100: between", climb(jump(0, -1), 39.98) > 0.23 && climb(jump(0, -1), 39.98) < 0.44, 1);
+    // The drawn shape: a jump face up to the top stake, then an easy roll down to a level run-out.
+    const RoadProfile drawn({{{0, 0}, 10}, {{20, 0}, 13, 0, 0, 1, -2, 1}, {{50, 0}, 11, 0, 0, 1, 1, 1}, {{60, 0}, 11}}, {0, 4});
+    near("two sides: the face is steep up to the top", climb(drawn, 19.98), 0.45, 0.002);
+    near("two sides: level leaving the top", climb(drawn, 20.02), 0, 0.002);
+    near("two sides: level coming into the run-out", climb(drawn, 49.98), 0, 0.002);
+    near("two sides: half way down at the middle", drawn.sample({35, 0}).height, 12, 1e-6);
+    double up_and_over = 0;
+    for (double x = 20.05; x < 50; x += 0.1) up_and_over = std::max(up_and_over, climb(drawn, x));
+    near("two sides: never climbs again on the way down", up_and_over <= 1e-9, 1);
     near("half a curve lies between", climb(jump(0.5, 0), 39.98) > 0.151 && climb(jump(0.5, 0), 39.98) < 0.224, 1);
 
     // Random roads: every stake on the centre line at its own height, and no kinks.
@@ -117,7 +126,8 @@ int main() {
         std::vector<Stake> run{{{0, 0}, 10}};
         double heading = 0;
         for (int i = 0, count = 2 + int(any(rng) * 10); i < count; ++i) {
-            run.push_back({run.back().at + Vec2{std::cos(heading), std::sin(heading)} * step(rng), run.back().height + rise(rng), 0, 0, 1, n % 2 ? std::floor(any(rng) * 41) / 10 - 2 : 0});
+            run.push_back({run.back().at + Vec2{std::cos(heading), std::sin(heading)} * step(rng), run.back().height + rise(rng), 0, 0, 1, n % 2 ? std::floor(any(rng) * 41) / 10 - 2 : 0,
+                           n % 2 ? std::floor(any(rng) * 41) / 10 - 2 : 0});
             heading += bend_by(rng);
         }
         const double radius = n % 3 == 0 ? 500 : 3 + any(rng) * 40;

@@ -15,10 +15,11 @@ struct Slope {
     bool crown = false;
     double percent = 0;
     double smooth = 100;   // percent: how gradually it changes toward the next stakes
-    double curve = 0;      // percent: Stake::curve
+    double curve_before = 0, curve_after = 0;  // percent, in road order: Stake::curve_before and after
     bool passing = false;  // not set here: the slope is on its way between two sticks that set it
     bool operator==(const Slope& o) const {
-        return crown == o.crown && percent == o.percent && smooth == o.smooth && curve == o.curve;
+        return crown == o.crown && percent == o.percent && smooth == o.smooth && curve_before == o.curve_before &&
+               curve_after == o.curve_after;
     }
 };
 

@@ -5,7 +5,8 @@ dozer's grade hold follow the new shape.
 
 - **Corners** curve through the stake instead of kinking at it.
 - **Slope** tilts the road to one side or crowns it, set at each stake, and blends from stake to stake.
-- **Hill curve** rounds off crests and dips, or steepens a ramp for the face of a jump.
+- **Hill curve** rounds off crests and dips, or steepens a ramp for the face of a jump. Each side of a stake has its
+  own.
 
 Corners on every ROAD group are rounded to 15 m unless you change `corner radius`. Slopes and hill curves do nothing
 until you set them, and PAD stakes work as they do in the base game.
@@ -15,7 +16,7 @@ until you set them, and PAD stakes work as they do in the base game.
 Needs Windows and Dirt Town Steam build 27535554. The game's main menu shows it as `8bc760ee0dcf`.
 
 1. Close the game and back up your saves.
-2. Download `RoadStakes-0.6.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
+2. Download `RoadStakes-0.7.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
 3. In Steam, right-click Dirt Town > Manage > Browse local files.
 4. Unzip into that folder, so that `version.dll` is next to `dirttown.exe`.
 
@@ -38,12 +39,14 @@ Open a ROAD stake's card (F), then:
 | `[` / `]` | Lean the road to your left or right |
 | `\` | Switch between tilt and crown |
 | `,` / `.` | Sharper or smoother slope changes |
-| `PageDown` / `PageUp` | Hill curve, -200% to 200% |
+| `PageDown` / `PageUp` | Hill curve on the side of the stake you face, -200% to 200% |
 | `Shift` + any of these | Change the whole road |
 
 Rebind them under Road Stakes on the game's Controls page. Keyboard and mouse only.
 
-For a jump, put one stake at the foot of the ramp and a higher one at the lip, then take the lip's hill curve below 0.
+For a jump, put one stake at the foot of the ramp and a higher one at the lip. Face back down the ramp from the lip and
+take its hill curve below 0. To roll smoothly down the far side instead of dropping off, turn round and set that side
+above 0, and curve the stake at the bottom too. Above 0 rounds the road off; below 0 steepens it toward the stake.
 
 Corner radius and road width are in `mod_configs\road_stakes.ini`.
 

@@ -107,7 +107,8 @@ const Cached* road_for(int group, const SticksView* sticks, const Surface* surfa
             const double s = cross[i].percent / 100;
             cache.sloped = cache.sloped || s != 0;
             stakes.push_back({{keys[i].x, keys[i].z}, cache.sticks[cache.order[i]].height, cross[i].crown ? 0 : s,
-                              cross[i].crown ? s : 0, cross[i].smooth / 100, cross[i].curve / 100, !cross[i].passing});
+                              cross[i].crown ? s : 0, cross[i].smooth / 100, cross[i].curve_before / 100,
+                              cross[i].curve_after / 100, !cross[i].passing});
         }
         cache.road = RoadProfile(stakes, cache.settings.road);
         cache.version = now;
@@ -177,7 +178,7 @@ bool key_steps(controls::Control control, int side) {
 }
 
 // What the card was last built for. The card is built and drawn on the same thread, one after the other.
-struct Shown { bool road = false; Slope slope; std::string lean; } shown;
+struct Shown { bool road = false; Slope slope; std::string lean; double ahead = 0, behind = 0; } shown;
 
 std::string percent(double value) {
     char text[32];
@@ -220,7 +221,9 @@ void adjust_slope(uint8_t* card, uint8_t* site) {
         here.passing = false;
         here.percent = std::clamp(std::round(here.percent * 2 + turn * 2) / 2, -kMaxPercent, kMaxPercent);
         here.smooth = std::clamp(std::round(here.smooth / 10) * 10 + ease, 10.0, 100.0);
-        here.curve = std::clamp(std::round(here.curve / 10) * 10 + bend, -kMaxCurve, kMaxCurve);
+        // The curve keys work on the side of the stick the player faces.
+        double& ahead = facing > 0 ? here.curve_after : here.curve_before;
+        ahead = std::clamp(std::round(ahead / 10) * 10 + bend, -kMaxCurve, kMaxCurve);
         here.crown = here.crown != change_kind;
         if (change_kind) {  // a crown has no side, so keep the tilt's for the way back
             static bool leaned_left;
@@ -231,7 +234,7 @@ void adjust_slope(uint8_t* card, uint8_t* site) {
             for (Slope& s : all) {  // the whole road, each stick keeping what was not changed
                 if (turn != 0 || change_kind) s.crown = here.crown, s.percent = here.percent;
                 if (ease != 0) s.smooth = here.smooth;
-                if (bend != 0) s.curve = here.curve;
+                if (bend != 0) s.curve_before = s.curve_after = facing > 0 ? here.curve_after : here.curve_before;
                 s.passing = false;
             }
         }
@@ -248,11 +251,13 @@ void adjust_slope(uint8_t* card, uint8_t* site) {
     char text[48];
     std::snprintf(text, sizeof text, "%.1f%%%s", here.crown ? lean : std::abs(lean),
                   here.crown || lean == 0 ? "" : lean > 0 ? " right" : " left");
-    shown = {true, here, text};
+    const double ahead = facing > 0 ? here.curve_after : here.curve_before;
+    const double behind = facing > 0 ? here.curve_before : here.curve_after;
+    shown = {true, here, text, ahead, behind};
     if (show_keys) return;
     append(ml->game, *(GameString*)(card + kCardDetail),
-           std::string("  ") + (here.crown ? "crown " : "tilt ") + text + "  smooth " + percent(here.smooth) + "  curve " +
-               percent(here.curve));
+           std::string("  ") + (here.crown ? "crown " : "tilt ") + text + "  smooth " + percent(here.smooth) + "  curve ahead " +
+               percent(ahead) + "  behind " + percent(behind));
 }
 
 uint8_t* card_hook(uint8_t* card, uint8_t* site) {
@@ -275,7 +280,8 @@ float hud_hook(uint8_t* site) {
         return draw_panel(ml->game, {{{key_text(controls::Lean, 0), key_text(controls::Lean, 1)}, s.crown ? "Crown" : "Tilt", shown.lean},
                                      {{key_text(LeanKind, 0), ""}, s.crown ? "Change to tilt" : "Change to crown", ""},
                                      {{key_text(Smoothness, 0), key_text(Smoothness, 1)}, "Slope smoothness", percent(s.smooth)},
-                                     {{key_text(Curve, 0), key_text(Curve, 1)}, "Hill curve", percent(s.curve)},
+                                     {{key_text(Curve, 0), key_text(Curve, 1)}, "Hill curve ahead", percent(shown.ahead)},
+                                     {{"", ""}, "Hill curve behind", percent(shown.behind)},
                                      {{key_text(WholeRoad, 0), ""}, "Hold to change the whole road", ""}}, top);
     } catch (...) {
         return top;
