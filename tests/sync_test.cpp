@@ -39,7 +39,9 @@ struct Player {
     uint64_t id;
     SlopeBook book;
     int changes = 0;
-    sync::Session session{&book, {fake_send, fake_receive, fake_accept}, [this] { ++changes; }};
+    std::vector<std::string> notes;
+    sync::Session session{&book, {fake_send, fake_receive, fake_accept}, [this] { ++changes; },
+                          [this](const std::string& text) { notes.push_back(text); }};
     sync::Session* become() {
         me = id;
         return cur = &session;
@@ -173,6 +175,19 @@ int main() {
     for (const Wire& w : wire)
         if (w.to == c.id && sync::decode(w.data.data(), w.data.size(), back)) ++pieces, total += back.size();
     check("20000 sticks go out in pieces under 512 KB", pieces == 3 && total == 20000, double(pieces));
+
+    // What the log says, for finding out why sharing did not work.
+    bool linked_note = false, stranger_note = false;
+    for (const std::string& n : b.notes) {
+        linked_note = linked_note || n == "player ...111 linked: sharing slopes with them";
+        stranger_note = stranger_note || n.find("dropped a message from player ...999") != std::string::npos;
+    }
+    for (const std::string& n : b.notes) std::printf("     log: %s\n", n.c_str());
+    check("the log notes the link and the stranger", linked_note && stranger_note);
+    Player d{1234567890123456789ull};
+    d.become()->linked(1, 9876543210987654321ull, 0);
+    check("a long Steam ID is cut to its last four digits", d.notes.size() == 1 && d.notes[0] == "player ...4321 linked: sharing slopes with them",
+          double(d.notes.size()));
 
     std::printf("%d failure(s)\n", failures);
     return failures != 0;

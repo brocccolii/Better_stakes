@@ -352,7 +352,7 @@ bool install(const MLApi* api, std::wstring slopes_file) {
             const int none = -1;
             std::memcpy(site + kGridGroup, &none, 4);
         }
-    });
+    }, [](const std::string& text) { ml->Log(kMod, "%s", text.c_str()); });
     api->Log(kMod, shared ? "slopes are shared with other players who have the mod"
                           : "slopes stay on this computer: Steam networking was not found");
     reload_settings();

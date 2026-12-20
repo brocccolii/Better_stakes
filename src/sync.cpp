@@ -54,6 +54,12 @@ template <class T> T take(const uint8_t*& p) {
 
 uint64_t now() { return GetTickCount64(); }
 
+// Players in the log: the last four digits of their Steam ID are enough to tell them apart.
+std::string who(uint64_t peer) {
+    const std::string id = std::to_string(peer);
+    return "player ..." + id.substr(id.size() > 4 ? id.size() - 4 : 0);
+}
+
 uint64_t steam_id(const Identity& id) {
     using GetFn = uint64_t (*)(const Identity*);
     static auto get = (GetFn)GetProcAddress(steam_dll, "SteamAPI_SteamNetworkingIdentity_GetSteamID64");
@@ -142,7 +148,9 @@ void run_hook(void* self) {
         auto utils = (UtilsFn)GetProcAddress(steam_dll, "SteamAPI_SteamNetworkingUtils_SteamAPI_v004");
         auto set = (SetPtrFn)GetProcAddress(steam_dll, "SteamAPI_ISteamNetworkingUtils_SetGlobalConfigValuePtr");
         constexpr int kMessagesSessionRequest = 204;
-        if (utils && set) set(utils(), kMessagesSessionRequest, (void*)&session_request);
+        const bool listening = utils && set && set(utils(), kMessagesSessionRequest, (void*)&session_request);
+        if (session) session->note(listening && messages_api() ? "Steam's message API is ready for sharing slopes"
+                                                               : "Steam's message API is missing: slopes will not be shared");
     }
     try {
         if (session) session->tick(now());
@@ -233,9 +241,14 @@ void Session::send_to(uint64_t peer, const std::vector<Record>& records) {
 
 void Session::linked(uint32_t connection, uint64_t peer, uint64_t now_ms) {
     if (!peer) return;
-    std::lock_guard<std::mutex> hold(lock_);
-    links_[connection] = peer;
-    if (!linked_at_.count(peer)) linked_at_[peer] = now_ms, resends_[peer] = 0;
+    bool fresh;
+    {
+        std::lock_guard<std::mutex> hold(lock_);
+        links_[connection] = peer;
+        fresh = !linked_at_.count(peer);
+        if (fresh) linked_at_[peer] = now_ms, resends_[peer] = 0;
+    }
+    if (fresh) note(who(peer) + " linked: sharing slopes with them");
 }
 
 void Session::closed(uint32_t connection) {
@@ -249,12 +262,18 @@ void Session::closed(uint32_t connection) {
     linked_at_.erase(peer);
     resends_.erase(peer);
     asked_.erase(peer);
+    note(who(peer) + " left");
 }
 
 void Session::session_asked(uint64_t peer) {
-    std::lock_guard<std::mutex> hold(lock_);
-    if (linked_at_.count(peer)) steam_.accept(peer);
-    else asked_.insert(peer);  // the game's link may follow a moment later
+    bool known;
+    {
+        std::lock_guard<std::mutex> hold(lock_);
+        known = linked_at_.count(peer) != 0;
+        if (!known) asked_.insert(peer);  // the game's link may follow a moment later
+    }
+    if (known) steam_.accept(peer), note("taking slopes from " + who(peer));
+    else note(who(peer) + " asked to send slopes before the game linked to them: waiting for the link");
 }
 
 void Session::tick(uint64_t now_ms) {
@@ -269,10 +288,13 @@ void Session::tick(uint64_t now_ms) {
             if (linked_at_.count(*it)) accept.push_back(*it), it = asked_.erase(it);
             else ++it;
     }
-    for (uint64_t peer : accept) steam_.accept(peer);
+    for (uint64_t peer : accept) steam_.accept(peer), note("taking slopes from " + who(peer));
     if (!due.empty()) {
         const std::vector<Record> everything = book_->all();
-        for (uint64_t peer : due) send_to(peer, everything);
+        for (uint64_t peer : due) {
+            send_to(peer, everything);
+            note("sent all " + std::to_string(everything.size()) + " saved sticks to " + who(peer));
+        }
     }
 
     size_t taken = 0;
@@ -285,9 +307,27 @@ void Session::tick(uint64_t now_ms) {
             std::lock_guard<std::mutex> hold(lock_);
             known = linked_at_.count(from) != 0;
         }
-        if (known && decode(data.data(), data.size(), records)) taken += book_->merge(records);
+        if (!known) {
+            std::lock_guard<std::mutex> hold(lock_);
+            if (!strangers_.insert(from).second) continue;
+        }
+        if (!known) note("dropped a message from " + who(from) + ", who the game has not linked to");
+        else if (!decode(data.data(), data.size(), records)) note("dropped an unreadable message from " + who(from));
+        else {
+            const size_t now_taken = book_->merge(records);
+            taken += now_taken;
+            if (records.size() > 1) note("took " + std::to_string(now_taken) + " of " + std::to_string(records.size()) +
+                                         " sticks from " + who(from));
+        }
     }
     if (taken && changed_) changed_();
+    taken_ += taken;
+    if (now_ms >= summary_at_ + 30000) {
+        if (shared_ || taken_)
+            note("last 30 s: shared " + std::to_string(shared_) + " stick changes, took " + std::to_string(taken_));
+        shared_ = taken_ = 0;
+        summary_at_ = now_ms;
+    }
 }
 
 void Session::share(const std::vector<Record>& records) {
@@ -298,16 +338,17 @@ void Session::share(const std::vector<Record>& records) {
         for (const auto& [peer, at] : linked_at_) peers.push_back(peer);
     }
     for (uint64_t peer : peers) send_to(peer, records);
+    if (!peers.empty()) shared_ += records.size();
 }
 
 void share(const std::vector<Record>& records) {
     if (session) session->share(records);
 }
 
-bool install(uint8_t* game, SlopeBook* slopes, std::function<void()> changed) {
+bool install(uint8_t* game, SlopeBook* slopes, std::function<void()> changed, std::function<void(const std::string&)> log) {
     steam_dll = GetModuleHandleW(L"steam_api64.dll");
     if (!steam_dll || session) return false;
-    session = new Session(slopes, {steam_send, steam_receive, steam_accept}, std::move(changed));  // lives as long as the game
+    session = new Session(slopes, {steam_send, steam_receive, steam_accept}, std::move(changed), std::move(log));  // lives as long as the game
     return patch_import(game, "SteamAPI_ISteamNetworkingSockets_RunCallbacks", (void*)&run_hook, (void**)&game_run) &&
            patch_import(game, "SteamAPI_ISteamNetworkingSockets_ConnectP2P", (void*)&connect_hook, (void**)&game_connect) &&
            patch_import(game, "SteamAPI_ISteamNetworkingSockets_AcceptConnection", (void*)&accept_hook, (void**)&game_accept) &&

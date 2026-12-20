@@ -69,6 +69,10 @@ Needs Visual Studio 2022 or newer with the C++ workload.
 `install.ps1` finds the game through Steam and installs the mod with the small loader from `loader/`.
 `package.ps1` makes the download zip in `dist/`.
 
+For testing, `reinstall.ps1 -Build` builds, removes the installed mod, installs the new build and checks that it loads.
+It waits for the game to close first, keeps your settings and slopes, and backs up the slopes. Add `-Launch` to start
+the game afterwards.
+
 How the mod hooks into the game is in [docs/game-notes.md](docs/game-notes.md).
 
 ## License

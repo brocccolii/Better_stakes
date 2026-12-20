@@ -9,7 +9,10 @@ if (-not $Game) {
         Where-Object { Test-Path "$_\dirttown.exe" } | Select-Object -First 1
 }
 if (-not $Game -or -not (Test-Path "$Game\dirttown.exe")) { throw 'Dirt Town was not found. Pass its folder with -Game.' }
-if (Get-Process dirttown -ErrorAction SilentlyContinue) { throw 'Dirt Town is running. Close it, then run this again.' }
+$Game = (Resolve-Path $Game).Path.TrimEnd('\')
+$running = Get-Process dirttown -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith("$Game\", [StringComparison]::OrdinalIgnoreCase) }
+if ($running) { throw 'Dirt Town is running. Close it, then run this again.' }
 New-Item -ItemType Directory -Force "$Game\mods\road_stakes", "$Game\mod_configs" | Out-Null
 Copy-Item "$PSScriptRoot\build\road_stakes.dll", "$PSScriptRoot\mod\mod.toml" "$Game\mods\road_stakes\"
 if (-not (Test-Path "$Game\mod_configs\road_stakes.ini")) { Copy-Item "$PSScriptRoot\mod\road_stakes.ini" "$Game\mod_configs\" }
