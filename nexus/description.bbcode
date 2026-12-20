@@ -1,36 +1,7 @@
-[size=5][b]Road Stakes[/b][/size]
+[size=5][b]Description[/b][/size]
+Road Stakes gives ROAD grade stakes rounded corners, side slopes and hill curves. Lay out a winding, banked road or a jump with the stakes you already use, and the grade grid and the dozer's grade hold follow the new shape.
 
-Rounded corners, side slopes and hill curves for ROAD grade stakes. The grid and the dozer's grade hold follow the new shape.
-
-[list]
-[*][b]Corners[/b] curve through the stake instead of kinking at it.
-[*][b]Slope[/b] tilts the road to one side or crowns it, set at each stake, and blends from stake to stake. Bank a corner and ease out of it.
-[*][b]Hill curve[/b] rounds off crests and dips, or steepens a ramp into a jump face. Each side of a stake has its own.
-[*]Keys show on screen above the stake's card, and can be rebound on the game's Controls page.
-[/list]
-
-Corners on every ROAD group are rounded to 15 m unless you change [i]corner radius[/i] in [i]mod_configs\road_stakes.ini[/i]. Slopes and hill curves do nothing until you set them. PAD stakes are untouched.
-
-[size=4][b]Keys[/b][/size]
-Open a ROAD stake's card (F), then:
-[list]
-[*][b][ / ][/b] lean the road to your left or right
-[*][b]\[/b] switch between tilt and crown
-[*][b], / .[/b] sharper or smoother slope changes
-[*][b]PageDown / PageUp[/b] hill curve on the side of the stake you face, -200% to 200%
-[*][b]Shift[/b] + any of these: the whole road
-[/list]
-Keyboard and mouse only.
-
-[b]Making a jump:[/b] put one stake at the foot of the ramp and a higher one at the lip. Face back down the ramp from the lip and take its hill curve below 0. To roll smoothly down the far side instead of dropping off, turn round and set that side above 0, and curve the stake at the bottom too.
-
-[size=4][b]Requirements[/b][/size]
-[list]
-[*]Windows.
-[*]Dirt Town Steam build 27535554. The main menu shows it as [b]8bc760ee0dcf[/b]. On any other build the mod turns itself off, and a game update turns it off until this mod is updated.
-[/list]
-
-[size=4][b]Install[/b][/size]
+[size=5][b]Installation instructions[/b][/size]
 [list=1]
 [*]Close the game and back up your saves.
 [*]In Steam, right-click Dirt Town > Manage > Browse local files.
@@ -43,13 +14,45 @@ Install it by hand. A mod manager may not put the files in the right place.
 [b]Updating:[/b] keep your own [i]mod_configs\road_stakes.ini[/i] if you changed it.
 [b]Turning it off:[/b] delete [i]version.dll[/i]. To remove it, also delete [i]mods\road_stakes[/i] and the road_stakes files in [i]mod_configs[/i].
 
-[size=4][b]Good to know[/b][/size]
+[size=5][b]Main features[/b][/size]
 [list]
+[*][b]Rounded corners[/b] curve through the stake instead of kinking at it. 15 m by default on every ROAD group; set [i]corner radius[/i] in [i]mod_configs\road_stakes.ini[/i], or 0 for the game's sharp corners.
+[*][b]Side slope[/b] tilts the road to one side or crowns it, set at each stake, and blends from stake to stake. Bank a corner and ease out of it.
+[*][b]Hill curves[/b] round off crests and dips, or steepen a ramp into a jump face. Each side of a stake has its own.
+[*][b]On-screen keys[/b] above the stake's card, rebindable on the game's Controls page.
+[*]PAD stakes are untouched, and slopes and hill curves do nothing until you set them.
+[/list]
+
+[b]Keys[/b] (open a ROAD stake's card with F):
+[list]
+[*][b][ / ][/b] lean the road to your left or right
+[*][b]\[/b] switch between tilt and crown
+[*][b], / .[/b] sharper or smoother slope changes
+[*][b]PageDown / PageUp[/b] hill curve on the side of the stake you face, -200% to 200%
+[*][b]Shift[/b] + any of these: the whole road
+[/list]
+
+[b]Making a jump:[/b] put one stake at the foot of the ramp and a higher one at the lip. Face back down the ramp from the lip and take its hill curve below 0. To roll smoothly down the far side instead of dropping off, turn round and set that side above 0, and curve the stake at the bottom too.
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*]Windows.
+[*]Dirt Town Steam build 27535554. The main menu shows it as [b]8bc760ee0dcf[/b]. On any other build the mod turns itself off, and a game update turns it off until this mod is updated.
+[*]No other mods needed.
+[/list]
+Good to know:
+[list]
+[*]Keyboard and mouse only.
 [*]Slopes and curves are kept in [i]mod_configs\road_stakes_slopes.txt[/i], not in your saves, so loading an older save does not undo them.
 [*]Co-op is untested. Other players do not see your slopes.
 [*]The DLLs are not signed, so Windows or your antivirus may warn about them. The source is on GitHub and you can build it yourself.
 [*]If something goes wrong, [i]mods\road_stakes\test.log[/i] says whether the mod loaded.
 [/list]
 
-Source, issues and building: [url=https://github.com/brocccolii/Better_stakes]github.com/brocccolii/Better_stakes[/url]
-MIT licence.
+[size=5][b]Shout outs[/b][/size]
+[list]
+[*]The Dirt Town developers, for a game worth grading roads in.
+[*]veilednet, for the [url=https://github.com/veilednet/DirtTownModLoader]Dirt Town Mod Loader[/url], whose plugin interface Road Stakes is built on.
+[/list]
+
+Source, issues and building: [url=https://github.com/brocccolii/Better_stakes]github.com/brocccolii/Better_stakes[/url]. MIT licence.
