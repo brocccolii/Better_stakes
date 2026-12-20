@@ -83,12 +83,16 @@ static int HookCall(const char*, uint32_t s, uint32_t t, void* f, void** o) {
 }
 
 static bool map_game(const char* path) {
+    std::string steam(path);  // the game's own Steam DLL, so its imports resolve as in the game
+    steam.erase(steam.find_last_of("\\/") + 1);
+    LoadLibraryExA((steam + "steam_api64.dll").c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
     game = (uint8_t*)LoadLibraryExA(path, nullptr, DONT_RESOLVE_DLL_REFERENCES);
     if (!game) return false;
     auto* nt = (IMAGE_NT_HEADERS64*)(game + ((IMAGE_DOS_HEADER*)game)->e_lfanew);
     auto* d = (IMAGE_IMPORT_DESCRIPTOR*)(game + nt->OptionalHeader.DataDirectory[1].VirtualAddress);
     for (; d->Name; ++d) {
-        HMODULE dll = LoadLibraryExA((char*)game + d->Name, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+        HMODULE dll = GetModuleHandleA((char*)game + d->Name);
+        if (!dll) dll = LoadLibraryExA((char*)game + d->Name, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
         if (!dll) continue;
         auto* names = (uint64_t*)(game + d->OriginalFirstThunk);
         auto* slots = (uint64_t*)(game + d->FirstThunk);
@@ -292,6 +296,23 @@ int main(int argc, char** argv) {
     wanted = {0, CrossSlope::Flat, 0, 4};
     DeleteFileW(L"build\\test_slopes.txt");
     check("hooks go in", install(&api, L"build\\test_slopes.txt"));
+    {
+        HMODULE self = GetModuleHandleA(nullptr);
+        auto* nt = (IMAGE_NT_HEADERS64*)(game + ((IMAGE_DOS_HEADER*)game)->e_lfanew);
+        auto* d = (IMAGE_IMPORT_DESCRIPTOR*)(game + nt->OptionalHeader.DataDirectory[1].VirtualAddress);
+        int ours = 0;
+        for (; d->Name; ++d) {
+            if (_stricmp((char*)game + d->Name, "steam_api64.dll")) continue;
+            auto* names = (uint64_t*)(game + d->OriginalFirstThunk);
+            auto* slots = (uint64_t*)(game + d->FirstThunk);
+            for (; *names; ++names, ++slots) {
+                MEMORY_BASIC_INFORMATION m{};
+                VirtualQuery((void*)*slots, &m, sizeof m);
+                ours += m.AllocationBase == self;  // now points into the mod, here built into this test
+            }
+        }
+        check("four of the game's Steam calls now go through the mod", ours == 4, ours);
+    }
     void* orig;
     check("a wrong address is refused", !hook_call(game, 0x58b578, 0x5861d0, (void*)&main, &orig));
 

@@ -16,7 +16,7 @@ until you set them, and PAD stakes work as they do in the base game.
 Needs Windows and Dirt Town Steam build 27535554. The game's main menu shows it as `8bc760ee0dcf`.
 
 1. Close the game and back up your saves.
-2. Download `RoadStakes-0.7.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
+2. Download `RoadStakes-0.8.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
 3. In Steam, right-click Dirt Town > Manage > Browse local files.
 4. Unzip into that folder, so that `version.dll` is next to `dirttown.exe`.
 
@@ -55,7 +55,9 @@ Corner radius and road width are in `mod_configs\road_stakes.ini`.
 - A game update turns the mod off until it is updated too. The game itself keeps working.
 - Slopes and hill curves are kept in `mod_configs\road_stakes_slopes.txt`, not in your saves, so loading an older save
   does not undo them.
-- Co-op is untested. Other players do not see your slopes.
+- In co-op, every player needs the mod. Slopes and curves are shared with the others as you set them, and a player
+  who joins gets them all. Corner radius and road width come from each player's own `road_stakes.ini`, so keep those
+  the same.
 
 ## Building
 

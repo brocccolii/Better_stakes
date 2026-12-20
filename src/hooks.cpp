@@ -2,6 +2,7 @@
 #include "controls.hpp"
 #include "game_string.hpp"
 #include "panel.hpp"
+#include "sync.hpp"
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -124,9 +125,13 @@ int group_of(const SticksView* sticks, const Surface* surface) {
     return n >= 0 && n % step == 0 && n / step < 8 ? int(n / step) : -1;
 }
 
+std::atomic<uint8_t*> last_site;  // for laying the grid again when another player's slopes arrive
+
 bool height_hook(const SticksView* sticks, const Surface* surface, const void* tuning, float x, float z, float* out) {
     try {
-        if (const Cached* c = road_for(group_of(sticks, surface), sticks, surface)) {
+        const int group = group_of(sticks, surface);
+        if (group >= 0) last_site = (uint8_t*)sticks - (kGroups + 8) - group * kGroupSize;
+        if (const Cached* c = road_for(group, sticks, surface)) {
             const RoadSample at = c->road.sample({x, z});
             const Stake on = c->road.on_stake_line(at.station);
             const bool curved = c->settings.road.corner_radius > 0 || c->road.has_hills();
@@ -239,7 +244,10 @@ void adjust_slope(uint8_t* card, uint8_t* site) {
             }
         }
         static bool warned;
-        if (!slopes.write(road, all) && !warned) {
+        std::vector<Record> changed;
+        const bool saved = slopes.write(road, all, &changed);
+        sync::share(changed);
+        if (!saved && !warned) {
             warned = true;
             ml->Log(kMod, "could not save the slopes; they last until the game closes");
         }
@@ -260,7 +268,9 @@ void adjust_slope(uint8_t* card, uint8_t* site) {
                percent(ahead) + "  behind " + percent(behind));
 }
 
+
 uint8_t* card_hook(uint8_t* card, uint8_t* site) {
+    last_site = site;
     game_card(card, site);
     shown.road = false;
     try {
@@ -336,6 +346,15 @@ bool install(const MLApi* api, std::wstring slopes_file) {
         return false;
     }
     slopes.open(std::move(slopes_file));
+    const bool shared = sync::install(api->game, &slopes, [] {
+        version.fetch_add(1, std::memory_order_release);
+        if (uint8_t* site = last_site.load()) {
+            const int none = -1;
+            std::memcpy(site + kGridGroup, &none, 4);
+        }
+    });
+    api->Log(kMod, shared ? "slopes are shared with other players who have the mod"
+                          : "slopes stay on this computer: Steam networking was not found");
     reload_settings();
     active = true;
     api->Log(kMod, "ready");

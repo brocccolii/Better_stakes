@@ -52,9 +52,13 @@ Writing -1 to state + `0x16e1c` (the group the grid was laid for) has the grid l
 - The game softens heights near road sticks (up to 2.6 cm on a 5 % ramp). The mod asks the game for the height along the road, so it keeps that.
 - Grid cross lines are spaced by distance along the road order, so a finely divided curve draws correctly.
 
+## Co-op
+
+The game links every pair of players with Steam's connection API (`ISteamNetworkingSockets`) and never uses Steam's message API. `src/sync.cpp` replaces four of the game's imported Steam calls: `ConnectP2P`, `AcceptConnection` and `CloseConnection` to learn the players' Steam IDs, and `RunCallbacks` (called from `12825e0`) to poll. Slopes go out through `ISteamNetworkingMessages` on channel `0x5253`, and sessions are only accepted from players the game is linked to. Each stick's record carries the time it was set, so the newest wins; a joiner gets everything twice, 2 and 10 seconds after linking.
+
 ## Open
 
-- Co-op: the game simulating the machine needs the same settings as the player who placed the sticks.
+- Co-op sharing has only been tested with Steam stood in for.
 
 ## Build and test
 
