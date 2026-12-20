@@ -65,6 +65,7 @@ Needs Visual Studio 2022 or newer with the C++ workload.
     powershell -ExecutionPolicy Bypass -File install.ps1
 
 `install.ps1` finds the game through Steam and installs the mod with the small loader from `loader/`.
+`package.ps1` makes the download zip in `dist/`.
 
 How the mod hooks into the game is in [docs/game-notes.md](docs/game-notes.md).
 
