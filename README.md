@@ -17,16 +17,21 @@ Needs Windows and Dirt Town Steam build 27535554. The game's main menu shows it 
 
 1. Close the game and back up your saves.
 2. Download `RoadStakes-0.8.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
-3. In Steam, right-click Dirt Town > Manage > Browse local files.
-4. Unzip into that folder, so that `version.dll` is next to `dirttown.exe`.
+3. Unzip it anywhere, such as Downloads, and double-click `Install Road Stakes.bat`. It finds the game through Steam,
+   removes the old version and copies in the new one. Windows may ask whether to run it.
+
+To update, do the same with the new zip. Your settings and slopes in `mod_configs` are kept.
+
+To install by hand instead, unzip into the game folder (Steam: right-click Dirt Town > Manage > Browse local files),
+so that `version.dll` is next to `dirttown.exe`.
 
 **If you use the [community mod loader](https://github.com/veilednet/DirtTownModLoader)**, its file is also called
-`version.dll`, and only one of the two can be installed. Version 4.0.6 does not support this game build and will not
-run Road Stakes on it, so the download comes with a small loader that runs this mod and nothing else. Keep a copy of
-the community loader's file if you replace it. Once it supports this build, Road Stakes should run on it instead.
+`version.dll`, and the installer replaces it. Keep a copy first. Version 4.0.6 does not support this game build and
+will not run Road Stakes on it, so the download comes with a small loader that runs this mod and nothing else. Once
+it supports this build, Road Stakes should run on it instead.
 
-To turn the mod off, delete `version.dll`. To remove it, also delete `mods\road_stakes` and the `road_stakes` files in
-`mod_configs`. When updating, keep your own `mod_configs\road_stakes.ini` if you have changed it.
+To turn the mod off, delete `version.dll` from the game folder. To remove it, also delete `mods\road_stakes` and the
+`road_stakes` files in `mod_configs`.
 
 If something goes wrong, `mods\road_stakes\test.log` says whether the mod loaded.
 
@@ -63,15 +68,11 @@ Corner radius and road width are in `mod_configs\road_stakes.ini`.
 
 Needs Visual Studio 2022 or newer with the C++ workload.
 
-    build.bat
-    powershell -ExecutionPolicy Bypass -File install.ps1
+    powershell -ExecutionPolicy Bypass -File reinstall.ps1 -Build
 
-`install.ps1` finds the game through Steam and installs the mod with the small loader from `loader/`.
-`package.ps1` makes the download zip in `dist/`.
-
-For testing, `reinstall.ps1 -Build` builds, removes the installed mod, installs the new build and checks that it loads.
-It waits for the game to close first, keeps your settings and slopes, and backs up the slopes. Add `-Launch` to start
-the game afterwards.
+`reinstall.ps1 -Build` runs `build.bat`, makes the download zip in `dist/` with `package.ps1`, installs it with the
+installer that comes in it and checks that it loads. It waits for the game to close first and backs up your slopes.
+Add `-Launch` to start the game afterwards.
 
 How the mod hooks into the game is in [docs/game-notes.md](docs/game-notes.md).
 
