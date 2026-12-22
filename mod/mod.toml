@@ -1,5 +1,5 @@
 name = "Road Stakes"
-version = "0.9"
+version = "0.8"
 description = "Rounded corners, cross slope and hill curves for ROAD grade sticks."
 loader = "2.0.4"
 enabled = true

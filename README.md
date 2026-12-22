@@ -16,7 +16,7 @@ until you set them, and PAD stakes work as they do in the base game.
 Needs Windows and Dirt Town Steam build 27535554. The game's main menu shows it as `8bc760ee0dcf`.
 
 1. Close the game and back up your saves.
-2. Download `RoadStakes-0.9.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
+2. Download `RoadStakes-0.8.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
 3. In Steam, right-click Dirt Town > Manage > Browse local files.
 4. Unzip into that folder, so that `version.dll` is next to `dirttown.exe`.
 
