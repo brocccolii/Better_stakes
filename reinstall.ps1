@@ -1,5 +1,5 @@
-# For testing: makes the download zip and installs it with the installer that comes in it, as players do,
-# then checks that the mod loads. Waits for the game to close first and backs up the slopes.
+# For testing: makes the download zip, removes the installed mod and installs the zip as a player would by
+# unzipping it, then checks that the mod loads. Waits for the game to close first and backs up the slopes.
 #   -Build   run build.bat first
 #   -Launch  start the game through Steam afterwards
 #   -Game    the game folder, if Steam cannot find it
@@ -36,7 +36,15 @@ if (Test-Path $slopes) {
 
 $unzipped = Join-Path $env:TEMP "RoadStakes-$([guid]::NewGuid())"
 Expand-Archive $zip $unzipped
-try { & "$unzipped\Install Road Stakes.ps1" -Game $Game }
+try {
+    # The old version goes. mod_configs, with the settings and slopes, stays.
+    Remove-Item "$Game\version.dll", "$Game\mods\road_stakes" -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Force "$Game\mods\road_stakes", "$Game\mod_configs" | Out-Null
+    Copy-Item "$unzipped\version.dll" "$Game\"
+    Copy-Item "$unzipped\mods\road_stakes\*" "$Game\mods\road_stakes\"
+    if (-not (Test-Path "$Game\mod_configs\road_stakes.ini")) { Copy-Item "$unzipped\mod_configs\road_stakes.ini" "$Game\mod_configs\" }
+    "Road Stakes is installed in $Game"
+}
 finally { Remove-Item $unzipped -Recurse -Force }
 
 # The game's version check loads the mod and exits, without starting the game.

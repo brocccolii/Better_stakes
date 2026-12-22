@@ -58,7 +58,7 @@ The game links every pair of players with Steam's connection API (`ISteamNetwork
 
 ## Open
 
-- Co-op sharing has only been tested with Steam stood in for.
+- Co-op sharing worked in a two-player test on December 20, 2026. Three or more players are untested.
 
 ## Build and test
 

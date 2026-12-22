@@ -5,8 +5,6 @@ Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $root = $PSScriptRoot
 $version = (Select-String -Path "$root\mod\mod.toml" -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
 $files = [ordered]@{
-    'Install Road Stakes.bat'                = 'mod\Install Road Stakes.bat'
-    'Install Road Stakes.ps1'                = 'mod\Install Road Stakes.ps1'
     'version.dll'                            = 'build\version.dll'
     'mods/road_stakes/road_stakes.dll'       = 'build\road_stakes.dll'
     'mods/road_stakes/mod.toml'              = 'mod\mod.toml'
