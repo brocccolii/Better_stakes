@@ -1,5 +1,6 @@
-# For testing: makes the download zip, removes the installed mod and installs the zip as a player would by
-# unzipping it, then checks that the mod loads. Waits for the game to close first and backs up the slopes.
+# For testing: makes the download zip and installs it as a player would, in place of mods\road_stakes, then checks
+# that the mod loads. The game folder's loader, normally the Dirt Town Mod Loader, stays. Waits for the game to
+# close first and backs up the slopes.
 #   -Build   run build.bat first
 #   -Launch  start the game through Steam afterwards
 #   -Game    the game folder, if Steam cannot find it
@@ -19,10 +20,17 @@ if (-not $Game) {
         Where-Object { Test-Path "$_\dirttown.exe" } | Select-Object -First 1
 }
 if (-not $Game -or -not (Test-Path "$Game\dirttown.exe")) { throw 'Dirt Town was not found. Pass its folder with -Game.' }
+$Game = (Resolve-Path $Game).Path.TrimEnd('\')
+if (-not (Test-Path "$Game\version.dll")) { throw 'There is no loader in the game folder. Install the Dirt Town Mod Loader first.' }
 
-if (Get-Process dirttown -ErrorAction SilentlyContinue) {
+# Only this folder's game counts, so a copy can be tested while the game runs.
+function Test-GameRunning {
+    [bool](Get-Process dirttown -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -and $_.Path.StartsWith("$Game\", [StringComparison]::OrdinalIgnoreCase) })
+}
+if (Test-GameRunning) {
     Write-Host 'Waiting for Dirt Town to close... (Ctrl+C to stop)'
-    while (Get-Process dirttown -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 500 }
+    while (Test-GameRunning) { Start-Sleep -Milliseconds 500 }
 }
 
 # Back up the slopes in case a new build mangles them, keeping the last five.
@@ -38,23 +46,26 @@ $unzipped = Join-Path $env:TEMP "RoadStakes-$([guid]::NewGuid())"
 Expand-Archive $zip $unzipped
 try {
     # The old version goes. mod_configs, with the settings and slopes, stays.
-    Remove-Item "$Game\version.dll", "$Game\mods\road_stakes" -Recurse -Force -ErrorAction SilentlyContinue
-    New-Item -ItemType Directory -Force "$Game\mods\road_stakes", "$Game\mod_configs" | Out-Null
-    Copy-Item "$unzipped\version.dll" "$Game\"
-    Copy-Item "$unzipped\mods\road_stakes\*" "$Game\mods\road_stakes\"
-    if (-not (Test-Path "$Game\mod_configs\road_stakes.ini")) { Copy-Item "$unzipped\mod_configs\road_stakes.ini" "$Game\mod_configs\" }
+    Remove-Item "$Game\mods\road_stakes" -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Force "$Game\mods" | Out-Null
+    Copy-Item "$unzipped\mods\road_stakes" "$Game\mods\" -Recurse
     "Road Stakes is installed in $Game"
 }
 finally { Remove-Item $unzipped -Recurse -Force }
 
-# The game's version check loads the mod and exits, without starting the game.
+# The game's version check loads the mod and exits, without starting the game. The Mod Loader logs to
+# mods\modloader.log, the stand-in loader from loader\ to mods\road_stakes\test.log.
+$started = Get-Date
 $check = Start-Process "$Game\dirttown.exe" -ArgumentList '--version' -WorkingDirectory $Game -WindowStyle Hidden -PassThru
 if (-not $check.WaitForExit(30000)) { $check.Kill(); throw 'The game did not finish its version check.' }
-$log = Get-Content "$Game\mods\road_stakes\test.log" -ErrorAction SilentlyContinue
-if ($log -and $log[-1] -match 'ready$') { "$(Split-Path $zip -Leaf) loads: $(@($log | Select-String 'hook at').Count) hooks in." }
-else {
-    $log
-    throw "$(Split-Path $zip -Leaf) did not load. The log is above."
+$log = "$Game\mods\modloader.log", "$Game\mods\road_stakes\test.log" |
+    Where-Object { (Test-Path $_) -and (Get-Item $_).LastWriteTime -ge $started } | Select-Object -First 1
+$lines = if ($log) { @(Get-Content $log) } else { @() }
+if ($lines | Select-String 'road_stakes: ready') {
+    "$(Split-Path $zip -Leaf) loads: $(@($lines | Select-String 'road_stakes: (hooked the call|hook at)').Count) hooks in."
+} else {
+    $lines | Select-String 'road_stakes|skipped|refused'
+    throw "$(Split-Path $zip -Leaf) did not load. Its lines from the loader's log are above."
 }
 
 if ($Launch) { Start-Process 'steam://rungameid/5275590' }

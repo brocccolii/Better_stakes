@@ -1,17 +1,16 @@
-# Builds the download that players unzip into the Dirt Town folder: dist\RoadStakes-<version>.zip.
-# Run build.bat first. The same zip goes on GitHub releases and Nexus Mods.
+# Builds the download that players unzip into the Dirt Town folder, beside the Dirt Town Mod Loader:
+# dist\RoadStakes-<version>.zip. Run build.bat first. The same zip goes on GitHub releases and Nexus Mods.
+# The licenses go in docs\: the Mod Loader takes any other file in a mod's folder for a game file to replace.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $root = $PSScriptRoot
 $version = (Select-String -Path "$root\mod\mod.toml" -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
 $files = [ordered]@{
-    'version.dll'                            = 'build\version.dll'
-    'mods/road_stakes/road_stakes.dll'       = 'build\road_stakes.dll'
-    'mods/road_stakes/mod.toml'              = 'mod\mod.toml'
-    'mod_configs/road_stakes.ini'            = 'mod\road_stakes.ini'
-    'mods/road_stakes/README.md'             = 'README.md'
-    'mods/road_stakes/LICENSE.txt'           = 'LICENSE'
-    'mods/road_stakes/modloader-LICENSE.txt' = 'third_party\modloader-LICENSE.txt'
+    'mods/road_stakes/road_stakes.dll'            = 'build\road_stakes.dll'
+    'mods/road_stakes/mod.toml'                   = 'mod\mod.toml'
+    'mods/road_stakes/README.md'                  = 'README.md'
+    'mods/road_stakes/docs/LICENSE.txt'           = 'LICENSE'
+    'mods/road_stakes/docs/modloader-LICENSE.txt' = 'third_party\modloader-LICENSE.txt'
 }
 foreach ($from in $files.Values) { if (-not (Test-Path "$root\$from")) { throw "Missing $from. Run build.bat first." } }
 New-Item -ItemType Directory -Force "$root\dist" | Out-Null

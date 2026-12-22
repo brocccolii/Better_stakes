@@ -9,8 +9,8 @@ Values for the Nexus Mods upload form, for https://www.nexusmods.com/dirttown.
 | Summary | Rounded corners, side slopes and hill curves for ROAD grade stakes. The grid and grade hold follow them. |
 | Description | Paste `description.bbcode` |
 | File | `dist/RoadStakes-<version>.zip` from `package.ps1`, category Main |
-| File description | For Steam build 27535554 (8bc760ee0dcf). Unzip into the game folder. |
-| Requirements | None. Mention Windows and the game build in the description, as it does. |
+| File description | For Steam build 27535554 (8bc760ee0dcf). Needs Dirt Town Mod Loader 4.1.0 or newer. Unzip into the game folder. |
+| Requirements | Dirt Town Mod Loader 4.1.0 or newer: choose Mod requirements (legacy) and add https://github.com/veilednet/DirtTownModLoader/releases as an external requirement |
 | Permissions | Open source under MIT; the source is on GitHub |
 
 Before uploading:

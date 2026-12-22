@@ -57,9 +57,20 @@ Writing -1 to state + `0x16e1c` (the group the grid was laid for) has the grid l
 
 The game links every pair of players with Steam's connection API (`ISteamNetworkingSockets`) and never uses Steam's message API. `src/sync.cpp` replaces four of the game's imported Steam calls: `ConnectP2P`, `AcceptConnection` and `CloseConnection` to learn the players' Steam IDs, and `RunCallbacks` (called from `12825e0`) to poll. Slopes go out through `ISteamNetworkingMessages` on channel `0x5253`, and sessions are only accepted from players the game is linked to. Each stick's record carries the time it was set, so the newest wins; a joiner gets everything twice, 2 and 10 seconds after linking.
 
+## Mod Loader
+
+Road Stakes runs on Dirt Town Mod Loader 4.1.0 or newer, the first to support this build. 4.1.1 was tested on
+December 21, 2026, solo and in two-player co-op. The Mod Loader takes every file in a mod's folder for a game file to
+replace, except `mod.toml`, a README, DLLs and the `docs/` folder, so the licenses go in `docs/`. It writes
+`mod_configs\road_stakes.ini` from the `[[setting]]` rows in `mod.toml` and adds new rows to an existing file, so the
+ini is not shipped. It logs to `mods\modloader.log`.
+
+`loader/` is a stand-in that loads only this mod, for a game build the Mod Loader does not support yet. It logs to
+`mods\road_stakes\test.log`.
+
 ## Open
 
-- Co-op sharing worked in a two-player test on December 20, 2026. Three or more players are untested.
+- Co-op sharing worked in two-player tests on December 20 and 21, 2026. Three or more players are untested.
 
 ## Build and test
 

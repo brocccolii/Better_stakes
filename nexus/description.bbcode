@@ -2,18 +2,21 @@
 Road Stakes gives ROAD grade stakes rounded corners, side slopes and hill curves. Lay out a winding, banked road or a jump with the stakes you already use, and the grade grid and the dozer's grade hold follow the new shape.
 
 [size=5][b]Installation instructions[/b][/size]
+Road Stakes runs on the [url=https://github.com/veilednet/DirtTownModLoader/releases/latest]Dirt Town Mod Loader[/url], 4.1.0 or newer.
 [list=1]
 [*]Close the game and back up your saves.
 [*]In Steam, right-click Dirt Town > Manage > Browse local files.
-[*]Unzip the download into that folder, so that [i]version.dll[/i] is next to [i]dirttown.exe[/i].
+[*]If you do not have the Mod Loader yet, unzip it into that folder, so that its [i]version.dll[/i] is next to [i]dirttown.exe[/i].
+[*]Unzip the Road Stakes download into the same folder, so that you have [i]mods\road_stakes[/i].
+[*]Start the game. The main menu says "Mod Loader active" with the number of mods installed.
 [/list]
 Install it by hand. A mod manager may not put the files in the right place.
 
-[b]Updating:[/b] unzip the new version over the old one. If Windows asks about [i]mod_configs\road_stakes.ini[/i], keep yours if you have changed it. Your slopes are not in the download, so they stay.
+[b]Updating:[/b] delete [i]mods\road_stakes[/i] and unzip the new version. Your settings and slopes in [i]mod_configs[/i] stay, and the Mod Loader adds new settings to your [i]road_stakes.ini[/i] by itself.
 
-[b]Using the Dirt Town Mod Loader?[/b] Its file is also called [i]version.dll[/i], and only one of the two can be installed. Version 4.0.6 does not support this game build and will not run Road Stakes on it, so this download comes with a small loader that runs Road Stakes and nothing else. Keep a copy of the Mod Loader's file if you replace it. Road Stakes is written for the Mod Loader and should run on it once it supports this build.
+[b]Coming from an earlier Road Stakes download with its own version.dll?[/b] That was a stand-in loader. Put the Mod Loader's [i]version.dll[/i] in its place, and delete [i]mods\road_stakes[/i] before unzipping.
 
-[b]Turning it off:[/b] delete [i]version.dll[/i]. To remove it, also delete [i]mods\road_stakes[/i] and the road_stakes files in [i]mod_configs[/i].
+[b]Turning it off:[/b] rename the folder to [i]mods\_road_stakes[/i]. To remove it, delete [i]mods\road_stakes[/i] and the road_stakes files in [i]mod_configs[/i].
 
 [size=5][b]Main features[/b][/size]
 [list]
@@ -39,22 +42,22 @@ Install it by hand. A mod manager may not put the files in the right place.
 [size=5][b]Requirements[/b][/size]
 [list]
 [*]Windows.
-[*]Dirt Town Steam build 27535554. The main menu shows it as [b]8bc760ee0dcf[/b]. On any other build the mod turns itself off, and a game update turns it off until this mod is updated.
-[*]No other mods needed.
+[*]Dirt Town Steam build 27535554. The main menu shows it as [b]8bc760ee0dcf[/b]. On any other build the mod turns itself off, and a game update turns it off until both the Mod Loader and Road Stakes support the new build.
+[*][url=https://github.com/veilednet/DirtTownModLoader/releases/latest]Dirt Town Mod Loader[/url] 4.1.0 or newer.
 [/list]
 Good to know:
 [list]
 [*]Keyboard and mouse only.
 [*]Slopes and curves are kept in [i]mod_configs\road_stakes_slopes.txt[/i], not in your saves, so loading an older save does not undo them.
-[*]In co-op, every player needs the mod. Slopes and curves are shared as you set them, and a player who joins gets them all. Keep [i]corner radius[/i] and [i]half width[/i] the same in everyone's [i]road_stakes.ini[/i].
-[*]The DLLs are not signed, so Windows or your antivirus may warn about them. The source is on GitHub and you can build it yourself.
-[*]If something goes wrong, [i]mods\road_stakes\test.log[/i] says whether the mod loaded.
+[*]In co-op, every player needs the Mod Loader and Road Stakes. Slopes and curves are shared as you set them, and a player who joins gets them all. Keep [i]corner radius[/i] and [i]half width[/i] the same in everyone's [i]road_stakes.ini[/i].
+[*]The DLL is not signed, so Windows or your antivirus may warn about it. The source is on GitHub and you can build it yourself.
+[*]If something goes wrong, [i]mods\modloader.log[/i] says whether Road Stakes loaded: look for road_stakes: ready.
 [/list]
 
 [size=5][b]Shout outs[/b][/size]
 [list]
 [*]The Dirt Town developers, for a game worth grading roads in.
-[*]veilednet, for the [url=https://github.com/veilednet/DirtTownModLoader]Dirt Town Mod Loader[/url], whose plugin interface Road Stakes is built on.
+[*]veilednet, for the [url=https://github.com/veilednet/DirtTownModLoader]Dirt Town Mod Loader[/url], which Road Stakes runs on.
 [/list]
 
 Source, issues and building: [url=https://github.com/brocccolii/Better_stakes]github.com/brocccolii/Better_stakes[/url]. MIT licence.
