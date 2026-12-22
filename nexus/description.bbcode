@@ -1,5 +1,5 @@
 [size=5][b]Description[/b][/size]
-Road Stakes gives ROAD grade stakes rounded corners, side slopes and hill curves. Lay out a winding, banked road or a jump with the stakes you already use, and the grade grid and the dozer's grade hold follow the new shape.
+Road Stakes gives ROAD grade stakes rounded corners, side slopes and hill curves. Lay out a winding, banked road or a jump with the stakes you already use, and the grade grid and the dozer's grade hold follow the new shape. It runs on the Dirt Town Mod Loader and works in co-op.
 
 [size=5][b]Installation instructions[/b][/size]
 Road Stakes runs on the [url=https://github.com/veilednet/DirtTownModLoader/releases/latest]Dirt Town Mod Loader[/url], 4.1.0 or newer.
@@ -23,7 +23,9 @@ Install it by hand. A mod manager may not put the files in the right place.
 [*][b]Rounded corners[/b] curve through the stake instead of kinking at it. 15 m by default on every ROAD group; set [i]corner radius[/i] in [i]mod_configs\road_stakes.ini[/i], or 0 for the game's sharp corners.
 [*][b]Side slope[/b] tilts the road to one side or crowns it, set at each stake, and blends from stake to stake. Bank a corner and ease out of it.
 [*][b]Hill curves[/b] round off crests and dips, or steepen a ramp into a jump face. Each side of a stake has its own.
-[*][b]On-screen keys[/b] above the stake's card, rebindable on the game's Controls page.
+[*][b]Co-op:[/b] slopes and hill curves are shared with the other players as you set them, and a player who joins gets them all.
+[*][b]Faster height:[/b] hold Ctrl and scroll to move any stake's height in 0.2 m steps instead of 0.02 m.
+[*][b]On-screen keys[/b] above the stake's card, rebindable on the game's Controls page under ON FOOT.
 [*]PAD stakes are untouched, and slopes and hill curves do nothing until you set them.
 [/list]
 
@@ -49,7 +51,7 @@ Good to know:
 [list]
 [*]Keyboard and mouse only.
 [*]Slopes and curves are kept in [i]mod_configs\road_stakes_slopes.txt[/i], not in your saves, so loading an older save does not undo them.
-[*]In co-op, every player needs the Mod Loader and Road Stakes. Slopes and curves are shared as you set them, and a player who joins gets them all. Keep [i]corner radius[/i] and [i]half width[/i] the same in everyone's [i]road_stakes.ini[/i].
+[*]In co-op, every player needs the Mod Loader and Road Stakes. Keep [i]corner radius[/i] and [i]half width[/i] the same in everyone's [i]road_stakes.ini[/i].
 [*]The DLL is not signed, so Windows or your antivirus may warn about it. The source is on GitHub and you can build it yourself.
 [*]If something goes wrong, [i]mods\modloader.log[/i] says whether Road Stakes loaded: look for road_stakes: ready.
 [/list]
