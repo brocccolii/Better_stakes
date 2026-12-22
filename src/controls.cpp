@@ -58,6 +58,7 @@ constexpr Row kRows[Count] = {
     {"smoothness", "Slope smoothness", {"sharper", "smoother"}, false, false, {", / .", nullptr}},
     {"curve", "Hill curve ahead", {"less", "more"}, false, false, {"PageDown / PageUp", nullptr}},
     {"whole_road", "Change the whole road", {nullptr, nullptr}, true, false, {"Left Shift", "Right Shift"}},
+    {"fast_height", "Faster height (with the scroll wheel)", {nullptr, nullptr}, true, false, {"Left Ctrl", "Right Ctrl"}},
 };
 
 uint8_t* game;

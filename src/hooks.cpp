@@ -26,15 +26,17 @@ using HeightFn = bool (*)(const SticksView*, const Surface*, const void* tuning,
 using GridFn = void* (*)(void* out, const SticksView*, const Surface*, float spacing, float half_width, float fade);
 using CardFn = uint8_t* (*)(uint8_t* card, uint8_t* site);
 using HudFn = float (*)(uint8_t* site);  // draws the card, returns its top edge or 0
+using StepsFn = void (*)(uint8_t* site, int steps);  // moves the adjusted stick's height mark
 
 constexpr uint32_t kHeight = 0x5861d0, kGrid = 0x58c760, kGridCall = 0x11ca76b;
 constexpr uint32_t kHeightCalls[] = {0x58b577, 0x58b5bb, 0x58b5fd, 0x58b64a, 0x58b6b2};
 constexpr uint32_t kCard = 0x12bf690, kCardCall = 0x12c1968;
 constexpr uint32_t kHud = 0x12c18f0, kHudCall = 0x97af08;
+constexpr uint32_t kSteps = 0x11c62f0, kWheelCall = 0x970d91;  // the scroll wheel's call; the arrow keys have their own
 
 // Offsets in the site.
 constexpr size_t kGroups = 0x1650, kGroupSize = 0x20, kSurfaces = 0x1750, kAdjustGroup = 0x1b24, kAdjustId = 0x1b28,
-                 kGridGroup = 0x16e1c, kAim = 0x24a00;
+                 kGridGroup = 0x16e1c, kAim = 0x24a00, kHeightStep = 0x1a7c;
 constexpr size_t kCardDetail = 0x48;  // the card's "cut 0.30 m" line
 
 const MLApi* ml;
@@ -42,13 +44,16 @@ HeightFn game_height;
 GridFn game_grid;
 CardFn game_card;
 HudFn game_hud;
+StepsFn game_steps;
 bool active;  // written once, before the game's code runs
 
 struct Settings {
     RoadSettings road;
     Slope slope;  // for roads whose slope was never set in game
+    double fast_step = 0.2;  // metres a scroll notch moves the height mark with the faster key held
     bool operator==(const Settings& o) const {
-        return road.corner_radius == o.road.corner_radius && road.half_width == o.road.half_width && slope == o.slope;
+        return road.corner_radius == o.road.corner_radius && road.half_width == o.road.half_width && slope == o.slope &&
+               fast_step == o.fast_step;
     }
 };
 std::mutex settings_lock;
@@ -280,6 +285,12 @@ uint8_t* card_hook(uint8_t* card, uint8_t* site) {
     return card;
 }
 
+std::string metres(double value) {
+    char text[32];
+    std::snprintf(text, sizeof text, "%.2f m", value);
+    return text;
+}
+
 float hud_hook(uint8_t* site) {
     shown.road = false;
     const float top = game_hud(site);
@@ -292,10 +303,27 @@ float hud_hook(uint8_t* site) {
                                      {{key_text(Smoothness, 0), key_text(Smoothness, 1)}, "Slope smoothness", percent(s.smooth)},
                                      {{key_text(Curve, 0), key_text(Curve, 1)}, "Hill curve ahead", percent(shown.ahead)},
                                      {{"", ""}, "Hill curve behind", percent(shown.behind)},
-                                     {{key_text(WholeRoad, 0), ""}, "Hold to change the whole road", ""}}, top);
+                                     {{key_text(WholeRoad, 0), ""}, "Hold to change the whole road", ""},
+                                     {{key_text(FastHeight, 0), ""}, "Hold with the scroll wheel: height step", metres(current_settings().fast_step)}},
+                           top);
     } catch (...) {
         return top;
     }
+}
+
+// The scroll wheel's call: with the faster key held, each notch moves the height mark further. It goes
+// through the game's own stick edit, so other players see it too.
+void steps_hook(uint8_t* site, int steps) {
+    try {
+        if (active && controls::held(controls::FastHeight, 0)) {
+            float step;
+            std::memcpy(&step, site + kHeightStep, sizeof step);
+            if (!(step > 0.001f && step < 1)) step = 0.02f;
+            steps *= std::max(1, int(std::lround(current_settings().fast_step / step)));
+        }
+    } catch (...) {
+    }
+    game_steps(site, steps);
 }
 
 double number(const char* name, double fallback, double low, double high) {
@@ -314,6 +342,7 @@ void reload_settings() {
     next.road.half_width = number("half width", 4, 0.5, 50);
     next.slope.percent = number("slope percent", 0, -kMaxPercent, kMaxPercent);
     next.slope.smooth = number("smoothness", 100, 10, 100);
+    next.fast_step = number("fast height step", 0.2, 0.02, 5);
     char hints[8] = "";
     ml->Setting(kMod, "show keys", hints, sizeof hints);
     show_keys = _stricmp(hints, "off") != 0;
@@ -324,8 +353,8 @@ void reload_settings() {
     if (next == settings) return;
     settings = next;
     version.fetch_add(1, std::memory_order_release);
-    ml->Log(kMod, "corner radius %.1f m, half width %.1f m, new roads %s %.1f%%", next.road.corner_radius,
-            next.road.half_width, next.slope.crown ? "crown" : "tilt", next.slope.percent);
+    ml->Log(kMod, "corner radius %.1f m, half width %.1f m, new roads %s %.1f%%, faster height %.2f m", next.road.corner_radius,
+            next.road.half_width, next.slope.crown ? "crown" : "tilt", next.slope.percent, next.fast_step);
 }
 
 bool install(const MLApi* api, std::wstring slopes_file) {
@@ -340,6 +369,7 @@ bool install(const MLApi* api, std::wstring slopes_file) {
     ok = ok && api->HookCall(kMod, kGridCall, kGrid, (void*)&grid_hook, (void**)&game_grid);
     ok = ok && api->HookCall(kMod, kCardCall, kCard, (void*)&card_hook, (void**)&game_card);
     ok = ok && api->HookCall(kMod, kHudCall, kHud, (void*)&hud_hook, (void**)&game_hud);
+    ok = ok && api->HookCall(kMod, kWheelCall, kSteps, (void*)&steps_hook, (void**)&game_steps);
     ok = ok && controls::install(api);
     if (!ok) {
         api->Log(kMod, "off: a hook was refused, the game keeps its own grade sticks");

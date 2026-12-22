@@ -6,7 +6,7 @@
 
 namespace stakes::controls {
 
-enum Control { Lean, LeanKind, Smoothness, Curve, WholeRoad, Count };
+enum Control { Lean, LeanKind, Smoothness, Curve, WholeRoad, FastHeight, Count };
 
 bool install(const MLApi* api);
 

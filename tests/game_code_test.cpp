@@ -32,8 +32,10 @@ struct Wanted { double corner_radius; CrossSlope cross; double slope, half_width
 static Wanted wanted;
 static bool shift;
 static const char* hints = "off";
+static double fast_step = 0.2;  // the "fast height step" setting
 static int Setting(const char*, const char* name, char* out, int n) {
     if (!std::strcmp(name, "show keys")) return std::snprintf(out, n, "%s", hints);
+    if (!std::strcmp(name, "fast height step")) return std::snprintf(out, n, "%g", fast_step);
     if (!std::strcmp(name, "corner radius")) return std::snprintf(out, n, "%g", wanted.corner_radius);
     if (!std::strcmp(name, "slope percent")) return std::snprintf(out, n, "%g", wanted.cross == CrossSlope::Flat ? 0 : wanted.slope * 100);
     if (!std::strcmp(name, "half width")) return std::snprintf(out, n, "%g", wanted.half_width);
@@ -57,6 +59,8 @@ static uint8_t* build_card(uint8_t* site) {
 }
 static float fake_hud(uint8_t* site) { build_card(site); return 880; }
 static float no_axis(void*, int, int, const void*) { return 0; }
+static std::vector<int> moved;  // what the scroll wheel asked the game to move the height mark by
+static void fake_steps(uint8_t*, int steps) { moved.push_back(steps); }
 static uint8_t* bindings_table[0x40];  // the game's bindings: entries first, then per-row flags at 0x60
 static uint8_t keyboard[512];
 static struct { const uint8_t* keys; uint64_t unused; uint32_t mouse; } input = {keyboard, 0, 0};
@@ -68,7 +72,7 @@ static void poll() {
 }
 static void press(const char* key) {
     static const struct { const char* name; int code; } codes[] = {
-        {"slope up", 48}, {"slope down", 47}, {"tilt or crown", 49}, {"smoother", 55}, {"sharper", 54}, {"more curve", 75}, {"less curve", 78}};
+        {"slope up", 48}, {"slope down", 47}, {"tilt or crown", 49}, {"smoother", 55}, {"sharper", 54}, {"more curve", 75}, {"less curve", 78}, {"fast height", 224}};
     std::memset(keyboard, 0, sizeof keyboard);
     for (auto& c : codes) if (!std::strcmp(c.name, key)) keyboard[c.code] = 1;
     keyboard[225] = shift;
@@ -77,6 +81,7 @@ static void press(const char* key) {
 static int HookCall(const char*, uint32_t s, uint32_t t, void* f, void** o) {
     const bool ok = hook_call(game, s, t, f, o);
     if (ok && t == 0x10b90) *o = (void*)&no_axis;
+    if (ok && t == 0x11c62f0) *o = (void*)&fake_steps;
     if (ok && t == 0x12c18f0) *o = (void*)&fake_hud;
     if (ok && t == 0x12bf690) *o = (void*)&fake_card;
     return ok;
@@ -141,7 +146,7 @@ static void controls_test() {
     uint8_t* registry = ((uint8_t* (*)())(game + 0x9ad0))();
     const size_t rows = *(size_t*)(registry + 8);
     uint8_t* row = *(uint8_t**)registry;
-    check("the game lists five more controls", rows == 104 + 5, double(rows));
+    check("the game lists six more controls", rows == 104 + 6, double(rows));
     check("under one item", *(size_t*)(registry + 0x20) == 1);
     std::printf("     item \"%s\" / \"%s\"\n", (*(String**)(registry + 0x18))[0].data, (*(String**)(registry + 0x18))[1].data);
     for (size_t i = 104; i < rows; ++i)
@@ -398,6 +403,31 @@ int main(int argc, char** argv) {
     const float flat_side = height(sticks, road, 8, 2), flat_mid = height(sticks, road, 8, 0);
     auto lean = [&] { return (height(sticks, road, 8, 2) - flat_side) - (height(sticks, road, 8, 0) - flat_mid); };
     controls_test();
+    // The scroll wheel, through the game's own hooked call.
+    {
+        const uint8_t* call = game + 0x970d91;
+        int32_t off; std::memcpy(&off, call + 1, 4);
+        const auto wheel = (void (*)(uint8_t*, int))(call + 5 + off);
+        const float step = 0.02f;
+        std::memcpy(site + 0x1a7c, &step, 4);
+        press("");
+        wheel(site, 3);
+        check("the wheel alone keeps the game's steps", moved.back() == 3, moved.back());
+        press("fast height");
+        wheel(site, 2);
+        check("with Ctrl, 2 notches move 0.4 m", moved.back() == 20, moved.back());
+        wheel(site, -1);
+        check("with Ctrl, down works too", moved.back() == -10, moved.back());
+        fast_step = 0.5;
+        reload_settings();
+        wheel(site, 1);
+        check("a 0.5 m step from the settings", moved.back() == 25, moved.back());
+        fast_step = 0.2;
+        reload_settings();
+        press("");
+        wheel(site, 1);
+        check("letting go of Ctrl goes back to the game's step", moved.back() == 1, moved.back());
+    }
     const float along[3] = {1, 0, 1}, back[3] = {-1, 0, -1};
     const bool runs_forward = bend[road.order()[0]].id == 1;
     std::memcpy(site + 0x24a00, runs_forward ? along : back, 12);

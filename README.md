@@ -16,7 +16,7 @@ until you set them, and PAD stakes work as they do in the base game.
 Needs Windows and Dirt Town Steam build 27535554. The game's main menu shows it as `8bc760ee0dcf`.
 
 1. Close the game and back up your saves.
-2. Download `RoadStakes-0.8.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
+2. Download `RoadStakes-0.9.zip` from the [latest release](https://github.com/brocccolii/Better_stakes/releases/latest).
 3. In Steam, right-click Dirt Town > Manage > Browse local files.
 4. Unzip into that folder, so that `version.dll` is next to `dirttown.exe`.
 
@@ -44,6 +44,7 @@ Open a ROAD stake's card (F), then:
 | `,` / `.` | Sharper or smoother slope changes |
 | `PageDown` / `PageUp` | Hill curve on the side of the stake you face, -200% to 200% |
 | `Shift` + any of these | Change the whole road |
+| `Ctrl` + scroll wheel | Change any stake's height in 0.2 m steps instead of 0.02 m (`fast height step` in the ini) |
 
 Rebind them under Road Stakes on the game's Controls page. Keyboard and mouse only.
 

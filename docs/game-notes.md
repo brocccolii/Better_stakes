@@ -43,6 +43,7 @@ Writing -1 to state + `0x16e1c` (the group the grid was laid for) has the grid l
 - Hook the call to `350a0` (at `94ea1d`), which lists the machine mods' controls, to add an item with the mod's own. The game then shows them on its Controls page, rebinds them and saves them in `bindings.toml` as `[mod.road_stakes.*]`.
 - Hook the stick height key's read (`10b90` at `97ad6d`), which runs every frame on foot, for the bindings and the keyboard state. The mod's keys are read there, from the game's own binding entries (`b2a0`).
 - The Controls page draws only the ten headings listed at `1e4cd00`; a row with any other heading is not shown. The mod uses ON FOOT.
+- Hook the scroll wheel's call to `11c62f0` (at `970d91`), which moves the adjusted stick's height mark by whole steps of the height step at state + `0x1a7c`. With the faster height key held, the steps are multiplied. The arrow keys call it from `980a48` and `980cd0`, which are left alone.
 - `]` leans the road to the player's right: the aim direction is at state + `0x24a00`.
 - Keep the mod's settings out of the stick records, so saves and the co-op stream keep the game's own format.
 

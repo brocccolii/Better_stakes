@@ -1,5 +1,5 @@
 name = "Road Stakes"
-version = "0.8"
+version = "0.9"
 description = "Rounded corners, cross slope and hill curves for ROAD grade sticks."
 loader = "2.0.4"
 enabled = true
@@ -15,6 +15,11 @@ help = "Metres. 0 keeps the game's sharp corners. Shrinks by itself where sticks
 name = "show keys"
 default = "on"
 help = "Shows these keys above the stick's card: on or off."
+
+[[setting]]
+name = "fast height step"
+default = "0.2"
+help = "Metres a scroll wheel notch moves a stick's height while the faster height key (Ctrl) is held."
 
 [[setting]]
 name = "smoothness"
